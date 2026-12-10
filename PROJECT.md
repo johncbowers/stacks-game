@@ -1,0 +1,47 @@
+# Stacks
+
+## Goals and implemented requirements
+A planning puzzle on an ICERM-inspired stepped cube. Transfer cubes between edge-adjacent columns, keeping a fixed 13-cube inventory and a valid plane partition, to match a target. Implemented: 3 × 3 columns of height 0–3, source/destination selection by top faces or labeled buttons, orange source selection, generated difficult puzzles, exact optimal par, shortest-path hint, move count, undo, restart, and adjustable drawing scale.
+
+## Mathematics and algorithms
+Heights h[i][j] are integers in [0,3], nonincreasing in both indices, with total volume 13. There are exactly 83 such states (enumerated at initialization). A move transfers one cube from column a to b with Manhattan grid distance one; the final state must satisfy bounds and monotonicity. Transfers are atomic; intermediate removal need not be separately exposed. Every edge is reversible. This restricted move graph need not be connected.
+
+Enumerate all states and their legal transfer edges. For each candidate target, breadth-first search gives exact shortest distances within its connected component. To detect greedy-solvable starts, search outward from the target along edges that never decrease L1 height mismatch. Reversing these routes gives exactly the starts admitting a solution with nonincreasing mismatch. Exclude all such starts and all starts less than 10 moves away. Randomly choose among the remaining ordered start/target pairs. Every generated puzzle therefore requires at least one strict mismatch increase, even allowing any number of plateau moves. This is stronger than rejecting a particular greedy policy, but does not claim to defeat every conceivable heuristic. All puzzles are reachable by construction.
+
+A hint chooses a neighbor whose exact target distance is one less. Par is the shortest distance from the original start. Restart restores that start; undo restores both state and move count, including after restart. No free additions/removals or empty-pile reset remain.
+
+Cube-pile boundaries have the standard lozenge-tiling interpretation. The renderer shows top and visible side faces rather than an explicit hexagon tiling. Projection is `(i-j, (i+j)/2 - scale*k)` times display size; only scale=1 uses equal projected unit axes. Legal transfers pair a removal and addition; they are not single lozenge flips.
+
+## Correctness criteria and testing
+Run `node test.cjs` from this project folder. Tests exhaustively verify 83 states, volume, monotonicity, all graph-edge inverses and two-unit L1 state changes. For every eligible puzzle they verify reachability, exact par >=10, and absence of any nonincreasing-mismatch solution. Tests also solve a puzzle in exactly par moves, reject a nonadjacent transfer, and check undo, restart, solved hint and unsolved hint. These passed after the rule change.
+
+Manual browser QA remains outstanding. Select columns on both canvas and buttons; check orange selection/cancellation, invalid destinations, occluded top-face picking, keyboard focus after redraw, hint instructions, and restart/undo. Compare source/destination grid indices with heights shown in both piles.
+
+## Known limitations and unresolved questions
+No exact ICERM logo tiling, direct rhombus flips, transfer animation, larger board, saved progress, or sharing. Difficulty is measured by optimal length and compulsory mismatch increase, not user testing. New puzzle samples eligible pairs with replacement and may repeat. Side walls use painter ordering; actual browser occlusion must be inspected. Button controls are recreated after each redraw and may lose keyboard focus. The scale slider distorts the projection rather than implementing a tiling transition. All target and start states have 13 cubes.
+
+## Code organization and decisions
+- `README.md`: player rules, standalone setup, and GitHub Pages publishing instructions.
+- `test.cjs` and `package.json`: standalone dependency-free tests via `npm test`.
+- `.github/workflows/test.yml`: Node 22 CI on push/PR/manual trigger. `.nojekyll`: plain static Pages publishing.
+- `index.html` contains all markup, CSS, and JavaScript. No build, dependencies, downloads, assets, or network calls are required. Each project can be copied and run independently.
+- Canvas 2D renders the geometry, with explicit mathematical transforms rather than a 3D library. This makes the prototype portable and its mathematics inspectable. Canvas backing resolution is twice its logical 840 × 620 size; CSS scales it responsively.
+- DOM controls expose settings and a live status message. The header uses an in-page rules link; the app has no dependency on the workshop gallery.
+- Artwork is an ICERM-inspired blue cube, not a traced or exact official logo. Source visual reference: https://icerm.brown.edu/about/nsf/reports/2017Final.pdf (cover). Do not claim institutional endorsement.
+
+## Run, test, deploy
+Open this project's `index.html` directly in a current browser; no server is needed. Optionally run `python3 -m http.server 8000` from this project folder, then visit `http://localhost:8000/`. Publish this folder’s contents at a repository root using GitHub Pages branch deployment; follow README.md. No repository has been created and no deployment has been performed.
+
+From the repository root run `node test.cjs`. The dependency-free runner extracts each inline script, supplies a minimal DOM/canvas stub, runs initial rendering and control smoke tests, and checks the mathematical invariants described below. This checks logic, not browser rendering or real pointer behavior.
+
+Automated logic tests passed on 2026-12-10 (execution date). Browser visual verification remains outstanding: local server binding was denied by the environment and browser file navigation was blocked by policy. Do not describe this as browser-tested. Manually inspect desktop and narrow-screen layout, real canvas painting, focus, pointer/touch handling, and all controls before presenting.
+
+## Development status and next steps
+- [x] Self-contained playable prototype and responsive controls.
+- [x] Persistent project context and automated mathematical/control checks.
+- [x] Standalone Stacks naming, navigation, tests, CI, and publishing documentation.
+- [ ] Browser visual and interaction QA, including mobile and keyboard accessibility.
+- [ ] Decide whether exact logo geometry is required and obtain suitable source artwork.
+- [ ] User feedback and refinement before workshop use.
+
+Keep this file as current project context, not a conversation log. Update implemented behavior, tests and limitations whenever source changes.

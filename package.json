@@ -1,0 +1,9 @@
+{
+  "name": "stacks-puzzle",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A cube-transfer puzzle on stepped surfaces",
+  "scripts": {
+    "test": "node test.cjs"
+  }
+}
