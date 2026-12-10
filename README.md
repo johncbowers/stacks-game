@@ -11,7 +11,7 @@ Open `index.html` in a browser. No installation, build step, server, or internet
 3. After each move, heights must stay level or decrease in **both** directions: from back left to front right, and from back right to front left. Equal heights are allowed; no stack may be taller than three cubes. All 13 cubes stay on the board.
 4. Match all nine target heights. **Par** is the exact minimum number of transfers from the starting position.
 
-Click the selected source again to cancel. **Hint** suggests a move on a shortest solution. **Undo** reverses an action; **Restart puzzle** restores the original puzzle; **New puzzle** chooses another one. The surface-view slider changes only the drawing's vertical scale.
+Click the selected source again to cancel. **Hint** suggests a move on a shortest solution. **Undo** reverses an action; **Restart puzzle** restores the original puzzle; **New puzzle** changes both the start and target. The last puzzle is remembered locally so refreshing also chooses different piles (when browser storage is available). A puzzle number identifies each of the 184 eligible pairs. The surface-view slider changes only the drawing's vertical scale.
 
 ## Publish on GitHub Pages
 
