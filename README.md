@@ -6,9 +6,10 @@ A browser puzzle about stepped surfaces. Move 13 cubes between neighboring colum
 
 Open `index.html` in a browser. No installation, build step, server, or internet connection is required.
 
-1. Click a column's top face or its labeled button to select a source.
-2. Click an edge-adjacent destination to transfer one cube. The resulting heights must decrease along both grid directions and remain between 0 and 3.
-3. Match all nine target heights. **Par** is the exact minimum number of transfers from the starting position.
+1. Click the **top of a stack** to select its top cube. A gold selection has legal moves; a red selection has none, so choose another stack. You can also use the labeled column buttons.
+2. Translucent green cubes preview legal destinations. Click the stack or empty position underneath a preview to place the cube there. Neighbors share an edge on the board.
+3. After each move, heights must stay level or decrease in **both** directions: from back left to front right, and from back right to front left. Equal heights are allowed; no stack may be taller than three cubes. All 13 cubes stay on the board.
+4. Match all nine target heights. **Par** is the exact minimum number of transfers from the starting position.
 
 Click the selected source again to cancel. **Hint** suggests a move on a shortest solution. **Undo** reverses an action; **Restart puzzle** restores the original puzzle; **New puzzle** chooses another one. The surface-view slider changes only the drawing's vertical scale.
 
