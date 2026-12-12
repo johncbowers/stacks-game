@@ -21,7 +21,17 @@ function transfer(from,to){let edge=graph.get(key(h)).find(e=>e.from===from&&e.t
 function choose(i,j){let cell=i*3+j;notice='';if(selected===cell){selected=null;draw();return}if(selected===null||!legalFrom(selected).length){selected=cell;draw();return}transfer(selected,cell)}
 function pile(a,ox,oy,s,interactive){let p=(i,j,k)=>[ox+(i-j)*s,oy+(i+j)*s*.5-k*s*+view.value];
 function face(q,color,top,i,j){poly(q,color);if(interactive)hits.push({q,i,j,top})}
-for(let i=0;i<n;i++)for(let j=0;j<n;j++){let k=a[i][j],cell=i*3+j;if(k){face([p(i+1,j,k),p(i+1,j+1,k),p(i+1,j+1,0),p(i+1,j,0)],'#0874a9',false,i,j);face([p(i,j+1,k),p(i+1,j+1,k),p(i+1,j+1,0),p(i,j+1,0)],'#07528b',false,i,j)}let q=[p(i,j,k),p(i+1,j,k),p(i+1,j+1,k),p(i,j+1,k)];let color=k?'#21a8cd':'#e4eef3';if(interactive&&selected===cell)color=legalFrom(cell).length?'#db941e':'#cd5148';face(q,color,true,i,j);if(interactive&&hovered===cell)poly(q,'rgba(255,255,255,0.30)','#143e59');ctx.fillStyle=k?'white':'#577286';ctx.font=`${s>50?16:12}px system-ui`;let c=p(i+.5,j+.5,k);ctx.fillText(k,c[0]-4,c[1]+4)}
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){let k=a[i][j],cell=i*3+j;// Draw each unit cube's side faces separately so white seams expose
+// the stack height. Only the top cube receives selection/hover styling.
+for(let level=0;level<k;level++){
+ let right='#0874a9',left='#07528b';
+ if(interactive&&level===k-1){
+  if(selected===cell){let legal=legalFrom(cell).length;right=legal?'#c48a20':'#b8443d';left=legal?'#a56e12':'#96352f'}
+  else if(hovered===cell){right='#409cc1';left='#397ca5'}
+ }
+ face([p(i+1,j,level+1),p(i+1,j+1,level+1),p(i+1,j+1,level),p(i+1,j,level)],right,false,i,j);
+ face([p(i,j+1,level+1),p(i+1,j+1,level+1),p(i+1,j+1,level),p(i,j+1,level)],left,false,i,j);
+}let q=[p(i,j,k),p(i+1,j,k),p(i+1,j+1,k),p(i,j+1,k)];let color=k?'#21a8cd':'#e4eef3';if(interactive&&selected===cell)color=legalFrom(cell).length?'#db941e':'#cd5148';face(q,color,true,i,j);if(interactive&&hovered===cell)poly(q,'rgba(255,255,255,0.30)','#143e59');ctx.fillStyle=k?'white':'#577286';ctx.font=`${s>50?16:12}px system-ui`;let c=p(i+.5,j+.5,k);ctx.fillText(k,c[0]-4,c[1]+4)}
 if(interactive)for(let cell of destinations()){let i=Math.floor(cell/3),j=cell%3,k=a[i][j];ctx.save();ctx.setLineDash([6,4]);for(let q of [[p(i,j,k+1),p(i+1,j,k+1),p(i+1,j+1,k+1),p(i,j+1,k+1)],[p(i+1,j,k+1),p(i+1,j+1,k+1),p(i+1,j+1,k),p(i+1,j,k)],[p(i,j+1,k+1),p(i+1,j+1,k+1),p(i+1,j+1,k),p(i,j+1,k)]])poly(q,'rgba(25,178,117,0.20)','#13805b');ctx.restore()}}
 function draw(){clear();hits=[];ctx.fillStyle='#24475f';ctx.font='18px system-ui';ctx.fillText('YOUR SURFACE',85,55);ctx.fillText('TARGET',580,55);pile(h,280,290,74,true);pile(target,666,240,38,false);let delta=mismatch(h.flat(),target.flat());document.querySelector('#moves').textContent=`${moves} moves · par ${par}`;
 if(!buttonsReady){document.querySelector('#columns').innerHTML=h.map((r,i)=>r.map((v,j)=>`<button data-i="${i}" data-j="${j}"></button>`).join('')).join('');document.querySelectorAll('[data-i]').forEach(b=>{b.onclick=()=>choose(+b.dataset.i,+b.dataset.j);b.onmouseenter=()=>{hovered=+b.dataset.i*3+ +b.dataset.j;draw()};b.onmouseleave=()=>{hovered=null;draw()}});buttonsReady=true}

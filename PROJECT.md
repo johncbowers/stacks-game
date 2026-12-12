@@ -17,6 +17,9 @@ Run `node test.cjs` from this project folder. Tests exhaustively verify 83 state
 
 Manual browser QA remains outstanding. Select columns on both canvas and buttons; check gold/red selection, hover, translucent previews and cancellation, invalid destinations, occluded top-face picking, keyboard focus after redraw, hint instructions, and restart/undo. Compare source/destination grid indices with heights shown in both piles.
 
+## Rendering
+Both the playable pile and target render side faces separately for each unit cube, with white horizontal seams instead of full-height fused side rectangles. Selection and hover colors extend onto the top cube’s two side faces only, so the movable piece is visually distinct from lower cubes. Side faces still block picking of hidden tops; move rules and geometry are unchanged. Automated rendering-geometry checks verify 26 unit-height side faces for the 13 cubes, nine clickable column tops, and legal destination behavior after selection. Visual browser QA remains outstanding.
+
 ## Interaction decisions
 The DOM live-status message sits inside the board panel directly below the canvas, rather than in the sidebar. Blocked stacks stay selected in red until cancelled or replaced. Legal source selection is gold and all legal destination cubes are drawn as translucent dashed green overlays. Click the existing top face or empty base beneath a preview, rather than its elevated ghost face. Preview geometry does not intercept pointer hits. Pick testing walks the painter order including opaque side walls so hidden top faces cannot be clicked through foreground walls. Hover redraws preserve action/hint messages. Column buttons share selection styling and are updated without replacement.
 
