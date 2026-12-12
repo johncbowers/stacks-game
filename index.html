@@ -1,31 +1,57 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stacks · ICERM cube lab</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#122e47;font:16px system-ui,sans-serif}header,main,footer{max-width:1200px;margin:auto;padding:24px}header{border-bottom:1px solid #ccd9e1}a{color:#087da8}h1{font-size:clamp(28px,4vw,48px);margin:12px 0}p{line-height:1.6;max-width:800px}.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#45718b}.layout{display:grid;grid-template-columns:1fr 280px;gap:24px}.panel{background:white;border:1px solid #d5e0e7;padding:20px}canvas{cursor:default;display:block;width:100%;height:auto;background:#fff;touch-action:none}button,select{font:inherit;border:1px solid #9eb9c9;background:white;color:#123c58;padding:10px 14px;cursor:pointer;margin:4px 3px 4px 0}button:hover{background:#e4f4fa}button.primary{background:#007fae;color:white;border-color:#007fae}input[type=range]{width:100%;accent-color:#0086b6}label{display:block;margin:16px 0 6px}.board{align-self:start}.status[data-tone="blocked"]{background:#fff0ee;color:#9e2920}.status[data-tone="selected"]{background:#fff4d8;color:#714800}button[data-state="blocked"]{background:#fff0ee;border-color:#c3473c}button[data-state="selected"]{background:#fff0c9;border-color:#bd7c14}button[data-state="destination"]{background:#e1f8ee;border-color:#16805b}.status{padding:14px;background:#e8f6fa;min-height:70px;line-height:1.5}.small,footer{font-size:13px;color:#537080}.metric{font-size:28px;font-weight:650}kbd{background:#eef2f4;padding:2px 5px}button:focus-visible,a:focus-visible{outline:3px solid #d37b28}@media(max-width:800px){.layout{grid-template-columns:1fr}header,main{padding:16px}}</style></head><body><header><a href="#rules">Stacks · a cube-transfer puzzle</a><div class="eyebrow">A puzzle about stepped surfaces</div><h1>Stacks</h1><p>Move a fixed supply of cubes through a stepped surface. To reach the target, you will have to make the picture worse before it gets better.</p></header><main><div class="layout"><div class="panel board"><canvas aria-label="Stacks interactive geometric scene" aria-describedby="status"></canvas><p id="status" class="status" role="status" aria-live="polite"></p><p class="small">Gold: selected cube · Red: no legal moves · Green outlines: legal destinations</p></div><aside class="panel" id="rules"><div class="eyebrow">Local moves · global structure</div><button id="new" class="primary">New puzzle</button><button id="reset">Restart puzzle</button><button id="undo">Undo</button><label for="view">Viewing elevation</label><input id="view" type="range" min="20" max="45" value="35.264389682754654" step="any"><button id="isometric">Reset to isometric</button><button id="hint">Hint</button><p class="metric" id="moves"></p><p class="small" id="puzzle"></p><h2>How to play</h2><p>Match the target by moving one cube at a time. Click the <strong>top of a stack</strong> to select its top cube, then click a neighboring stack or empty position to place it there. Neighbors share an edge on the board.</p><p>A red selection means that stack has no legal moves. Choose another stack. After each move, stack heights must stay level or decrease in <strong>both</strong> directions: from back left to front right, and from back right to front left. Equal heights are allowed. No stack may be taller than three cubes.</p><p>Click the selected stack again to cancel. All 13 cubes stay on the board.</p><p class="small">Some cubes must temporarily move away from their target heights. Gold marks the selected source; translucent green cubes preview legal destinations.</p><div id="columns" aria-label="Keyboard accessible column controls"></div></aside></div><p class="small">This prototype implements plane partitions in a 3 × 3 × 3 box. The full stepped boundary corresponds to a lozenge tiling; only top faces are clickable. The elevation slider changes the orthographic camera angle; Reset to isometric gives equal projected edge lengths.</p></main><footer>Independent workshop mockup. Cube artwork is a geometric interpretation inspired by ICERM’s blue cube, not an exact reproduction of its logo. No external libraries or network requests.</footer><script>const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');const W=840,H=620;canvas.width=W*2;canvas.height=H*2;ctx.scale(2,2);function clear(){ctx.clearRect(0,0,W,H)}function poly(points,fill,stroke='#fff'){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}function point(e){let r=canvas.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}function inside(p,vs){let b=false;for(let i=0,j=vs.length-1;i<vs.length;j=i++){let a=vs[i],c=vs[j];if((a[1]>p[1])!=(c[1]>p[1])&&p[0]<(c[0]-a[0])*(p[1]-a[1])/(c[1]-a[1])+a[0])b=!b}return b}function status(s){notice=s;document.querySelector('#status').textContent=s}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stacks</title><style>*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif}header,main{max-width:1000px;margin:auto;padding:20px}canvas{display:block;width:100%;height:auto;touch-action:none}.heading,.settings,.play-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.settings{margin-left:auto}.setting{display:flex;align-items:center;gap:8px}.board{max-width:900px;margin:auto}.key{font-size:12px}.status{min-height:40px}.columns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}dialog{max-width:560px;width:calc(100% - 32px)}.win-banner[hidden]{display:none}button,select{font:inherit}button[data-state="selected"]{background:#fff0c9}button[data-state="blocked"]{background:#fff0ee}button[data-state="destination"]{background:#e1f8ee}</style><link rel="stylesheet" href="ui.css?v=2"></head><body>
+<header><div class="heading"><h1>Stacks</h1><div class="settings"><div class="setting"><label for="size">Board</label><select id="size"><option value="3">3 × 3 × 3</option><option value="4">4 × 4 × 4</option><option value="5">5 × 5 × 5</option></select></div></div><button id="help" aria-label="How to play" aria-haspopup="dialog">?</button></div></header>
+<main><section class="board"><div class="play-toolbar"><button id="new" class="primary">New puzzle</button><button id="undo">Undo</button><button id="reset">Restart</button><button id="hint">Hint</button><span id="moves" class="metric"></span></div><div id="win-banner" class="win-banner" role="status" hidden><strong>Solved!</strong></div><canvas aria-label="Stacks game board and target" aria-describedby="status"></canvas><p id="status" class="status" role="status" aria-live="polite"></p><p class="key">Gold: selected · Red: no moves · Green: destinations</p><p id="inventory" class="small"></p><details class="more"><summary>More</summary><p id="puzzle" class="small"></p><label for="view">Viewing elevation</label><input id="view" type="range" min="20" max="45" value="35.264389682754654" step="any"><button id="isometric">Reset view</button><details><summary>Column controls</summary><p class="small">Each button gives a column's current height; its accessible label includes the target height.</p><div id="columns" class="columns"></div></details></details></section></main>
+<dialog id="help-dialog" aria-labelledby="help-title"><div class="heading"><h2 id="help-title">How to play Stacks</h2><button id="close-help">Close</button></div><p>Match the target using the cubes you already have. Click the <strong>top of a stack</strong>, then a neighboring stack or empty position. Neighbors share an edge on the board.</p><p>After each transfer, stack heights must stay level or decrease in <strong>both</strong> directions: back left to front right, and back right to front left. Equal heights are allowed. No stack may exceed the board size.</p><p>Gold marks a selected stack with legal moves; red means it has none. Translucent green cubes preview legal destinations. Click the selected stack again to cancel.</p><p>Choose a 3 × 3 × 3, 4 × 4 × 4 or 5 × 5 × 5 board. Changing size starts a new puzzle. Undo reverses one action; Restart returns to the starting puzzle.</p><p>On 3 × 3 × 3 boards, par and hints are optimal and every generated puzzle requires a temporary increase in target mismatch. Larger boards have guaranteed reachable scrambles; hints follow a recorded route, which may retrace your own moves. No optimal par is claimed for them.</p><p>More contains viewing controls and keyboard-accessible column buttons. The isometric view preserves cube proportions.</p></dialog><script>const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');const W=840;let H=620;canvas.width=W*2;canvas.height=H*2;ctx.scale(2,2);function clear(){ctx.clearRect(0,0,W,H)}function poly(points,fill,stroke='#fff'){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}function point(e){let r=canvas.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}function inside(p,vs){let b=false;for(let i=0,j=vs.length-1;i<vs.length;j=i++){let a=vs[i],c=vs[j];if((a[1]>p[1])!=(c[1]>p[1])&&p[0]<(c[0]-a[0])*(p[1]-a[1])/(c[1]-a[1])+a[0])b=!b}return b}function status(s){notice=s;document.querySelector('#status').textContent=s}
 
-const n=3,volume=13;let h=[],target=[],start=[],history=[],moves=0,hits=[],selected=null,distances=new Map(),par=0,hovered=null,notice='',buttonsReady=false;
-const view=document.querySelector('#view'),key=a=>a.flat().join(''),matrix=a=>[a.slice(0,3),a.slice(3,6),a.slice(6,9)],copy=a=>a.map(r=>r.slice());
-function valid(a){return a.every((v,i)=>v>=0&&v<=3&&(!Math.floor(i/3)||v<=a[i-3])&&(!(i%3)||v<=a[i-1]))}
-function neighbors(a){let result=[];for(let from=0;from<9;from++)for(let to=0;to<9;to++){
- if(Math.abs(Math.floor(from/3)-Math.floor(to/3))+Math.abs(from%3-to%3)!==1)continue;
- let b=a.slice();b[from]--;b[to]++;if(valid(b))result.push({state:b,from,to});
-}return result}
-const states=[];function enumerate(a=[]){if(a.length===9){if(a.reduce((s,v)=>s+v,0)===volume)states.push(a);return}let i=a.length;for(let v=0;v<=Math.min(i>=3?a[i-3]:3,i%3?a[i-1]:3);v++)enumerate([...a,v])}enumerate();
-const graph=new Map(states.map(a=>[a.join(''),neighbors(a)]));
+
+let n=3,volume=13,h=[],target=[],start=[],history=[],moves=0,hits=[],selected=null,distances=new Map(),par=null,hovered=null,notice='',buttonsReady=false,solutionRoute=[],startRoute=[];
+const view=document.querySelector('#view'),key=a=>a.flat().join(''),matrix=a=>Array.from({length:n},(_,i)=>a.slice(i*n,(i+1)*n)),copy=a=>a.map(r=>r.slice());
+function valid(a,size=n){return a.length===size*size&&a.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=size&&(i<size||v<=a[i-size])&&(!(i%size)||v<=a[i-1]))}
+function neighbors(a,size=n){let result=[];for(let from=0;from<a.length;from++){
+ if(!a[from])continue;
+ for(let [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  let i=Math.floor(from/size)+di,j=from%size+dj;if(i<0||j<0||i>=size||j>=size)continue;
+  let to=i*size+j;if(a[to]>=size)continue;let b=a.slice();b[from]--;b[to]++;if(valid(b,size))result.push({state:b,from,to});
+ }}return result}
+// Exhaustive analysis remains confined to the original 3 x 3 x 3 board.
+const states=[];function enumerate(a=[]){if(a.length===9){if(a.reduce((s,v)=>s+v,0)===13)states.push(a);return}let i=a.length;for(let v=0;v<=Math.min(i>=3?a[i-3]:3,i%3?a[i-1]:3);v++)enumerate([...a,v])}enumerate();
+const graph=new Map(states.map(a=>[a.join(''),neighbors(a,3)]));
 function bfs(goal){let d=new Map([[goal.join(''),0]]),queue=[goal.join('')];for(let k=0;k<queue.length;k++){let x=queue[k];for(let edge of graph.get(x)){let y=edge.state.join('');if(!d.has(y)){d.set(y,d.get(x)+1);queue.push(y)}}}return d}
 function mismatch(a,b){return a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)}
-// Reverse search: these are exactly the states from which a route to the
-// target exists without ever increasing L1 mismatch. Exclude all of them.
 function greedyReach(goal){let seen=new Set([goal.join('')]),queue=[goal];for(let k=0;k<queue.length;k++)for(let edge of graph.get(queue[k].join(''))){let y=edge.state.join('');if(!seen.has(y)&&mismatch(edge.state,goal)>=mismatch(queue[k],goal)){seen.add(y);queue.push(edge.state)}}return seen}
 const challenges=[];for(let goal of states){let d=bfs(goal),greedy=greedyReach(goal);for(let [initial,length] of d)if(length>=10&&!greedy.has(initial))challenges.push({initial:initial.split('').map(Number),goal,length})}
-function legalFrom(cell){return graph.get(key(h)).filter(e=>e.from===cell)}
+function edges(a=h.flat()){return n===3?graph.get(a.join('')):neighbors(a)}
+function legalFrom(cell){return edges().filter(e=>e.from===cell)}
 function destinations(){return selected===null?[]:legalFrom(selected).map(e=>e.to)}
-function transfer(from,to){let edge=graph.get(key(h)).find(e=>e.from===from&&e.to===to);if(!edge){notice='That destination is not legal. Choose a green preview, or click the gold stack to cancel.';draw();return false}history.push({h:copy(h),moves});h=matrix(edge.state);moves++;selected=null;notice='';hovered=null;draw();return true}
-function choose(i,j){let cell=i*3+j;notice='';if(selected===cell){selected=null;draw();return}if(selected===null||!legalFrom(selected).length){selected=cell;draw();return}transfer(selected,cell)}
-// Camera screen axes are orthogonal and have the same length sqrt(2).
-// This is a uniform scale of an orthographic projection of unit cubes.
+function transfer(from,to){let edge=edges().find(e=>e.from===from&&e.to===to);if(!edge){notice='Choose a highlighted neighboring destination, or click the selected stack to cancel.';draw();return false}
+ history.push({h:copy(h),moves,route:solutionRoute.slice()});
+ if(n>3){let next=solutionRoute[0];solutionRoute=next&&next.from===from&&next.to===to?solutionRoute.slice(1):[{from:to,to:from},...solutionRoute]}
+ h=matrix(edge.state);moves++;selected=null;notice='';hovered=null;draw();return true}
+function choose(i,j){let cell=i*n+j;notice='';if(selected===cell){selected=null;draw();return}if(selected===null||!legalFrom(selected).length){selected=cell;draw();return}transfer(selected,cell)}
+function randomPile(){let a=Array(n*n).fill(0);for(let k=0;k<volume;k++){let options=[];for(let i=0;i<a.length;i++){let b=a.slice();b[i]++;if(valid(b))options.push(i)}if(!options.length)throw Error('Cannot construct volume');a[options[Math.floor(Math.random()*options.length)]]++}return a}
+function largeChallenge(){
+ let best=null;
+ for(let trial=0;trial<30;trial++){
+  let goal=randomPile();if(!neighbors(goal).length)continue;
+  let a=goal.slice(),path=[],pathStates=[a],seen=new Map([[a.join(''),0]]);
+  for(let step=0;step<(n===4?160:260);step++){
+   let options=neighbors(a);if(!options.length)break;
+   let fresh=options.filter(e=>!seen.has(e.state.join('')));let pool=fresh.length?fresh:options;
+   let e=pool[Math.floor(Math.random()*pool.length)],k=e.state.join('');
+   if(seen.has(k)){let at=seen.get(k);path=path.slice(0,at);pathStates=pathStates.slice(0,at+1);seen=new Map(pathStates.map((s,i)=>[s.join(''),i]))}
+   else{path.push({from:e.from,to:e.to});pathStates.push(e.state);seen.set(k,path.length)}a=e.state;
+   let score=mismatch(a,goal);
+   if(score>0&&(!best||score>best.score))best={initial:a.slice(),goal:goal.slice(),route:path.slice().reverse().map(m=>({from:m.to,to:m.from})),score};
+  }
+  if(best&&best.score>=n*4&&best.route.length>=n*6)break;
+ }
+ if(!best)throw Error('No transferable puzzle generated');return best;
+}
 const isometricElevation=Math.asin(1/Math.sqrt(3))*180/Math.PI;
 function cubeProjection(i,j,k,s=1){const elevation=+view.value*Math.PI/180;return[(i-j)*s,((i+j)*Math.sin(elevation)-k*Math.SQRT2*Math.cos(elevation))*s]}
 function pile(a,ox,oy,s,interactive){let p=(i,j,k)=>{let q=cubeProjection(i,j,k,s);return[ox+q[0],oy+q[1]]};
 function face(q,color,top,i,j){poly(q,color);if(interactive)hits.push({q,i,j,top})}
-for(let i=0;i<n;i++)for(let j=0;j<n;j++){let k=a[i][j],cell=i*3+j;// Draw each unit cube's side faces separately so white seams expose
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){let k=a[i][j],cell=i*n+j;// Draw each unit cube's side faces separately so white seams expose
 // the stack height. Only the top cube receives selection/hover styling.
 for(let level=0;level<k;level++){
  let right='#0874a9',left='#07528b';
@@ -35,36 +61,53 @@ for(let level=0;level<k;level++){
  }
  face([p(i+1,j,level+1),p(i+1,j+1,level+1),p(i+1,j+1,level),p(i+1,j,level)],right,false,i,j);
  face([p(i,j+1,level+1),p(i+1,j+1,level+1),p(i+1,j+1,level),p(i,j+1,level)],left,false,i,j);
-}let q=[p(i,j,k),p(i+1,j,k),p(i+1,j+1,k),p(i,j+1,k)];let color=k?'#21a8cd':'#e4eef3';if(interactive&&selected===cell)color=legalFrom(cell).length?'#db941e':'#cd5148';face(q,color,true,i,j);if(interactive&&hovered===cell)poly(q,'rgba(255,255,255,0.30)','#143e59');ctx.fillStyle=k?'white':'#577286';ctx.font=`${s>50?16:12}px system-ui`;let c=p(i+.5,j+.5,k);ctx.fillText(k,c[0]-4,c[1]+4)}
-if(interactive)for(let cell of destinations()){let i=Math.floor(cell/3),j=cell%3,k=a[i][j];ctx.save();ctx.setLineDash([6,4]);for(let q of [[p(i,j,k+1),p(i+1,j,k+1),p(i+1,j+1,k+1),p(i,j+1,k+1)],[p(i+1,j,k+1),p(i+1,j+1,k+1),p(i+1,j+1,k),p(i+1,j,k)],[p(i,j+1,k+1),p(i+1,j+1,k+1),p(i+1,j+1,k),p(i,j+1,k)]])poly(q,'rgba(25,178,117,0.20)','#13805b');ctx.restore()}}
-function draw(){clear();hits=[];ctx.fillStyle='#24475f';ctx.font='18px system-ui';ctx.fillText('YOUR SURFACE',85,55);ctx.fillText('TARGET',580,55);pile(h,280,330,64,true);pile(target,666,240,38,false);let delta=mismatch(h.flat(),target.flat());document.querySelector('#moves').textContent=`${moves} moves · par ${par}`;
-if(!buttonsReady){document.querySelector('#columns').innerHTML=h.map((r,i)=>r.map((v,j)=>`<button data-i="${i}" data-j="${j}"></button>`).join('')).join('');document.querySelectorAll('[data-i]').forEach(b=>{b.onclick=()=>choose(+b.dataset.i,+b.dataset.j);b.onmouseenter=()=>{hovered=+b.dataset.i*3+ +b.dataset.j;draw()};b.onmouseleave=()=>{hovered=null;draw()}});buttonsReady=true}
-let dest=destinations(),blocked=selected!==null&&!dest.length;
-document.querySelectorAll('[data-i]').forEach(b=>{let i=+b.dataset.i,j=+b.dataset.j,cell=i*3+j;b.textContent=`${i+1},${j+1}: ${h[i][j]}`;b.setAttribute('aria-label',`Column ${i+1}, ${j+1}, height ${h[i][j]}${dest.includes(cell)?', legal destination':''}`);b.setAttribute('aria-pressed',selected===cell?'true':'false');b.dataset.state=selected===cell?(blocked?'blocked':'selected'):dest.includes(cell)?'destination':''});
-let board=document.querySelector('#status');board.dataset.tone=blocked?'blocked':selected!==null?'selected':'';
-board.textContent=notice||(delta===0?`Target matched in ${moves} moves. Optimal from the start: ${par}.`:selected===null?'Click on the top of a stack.':blocked?'This stack has no legal moves. It is marked red. Click on the top of another stack.':'Cube selected. Green translucent cubes show legal destinations. Click the stack or empty position underneath a preview; click the gold stack to cancel.');}
-function pick(e){let hit=hits.slice().reverse().find(t=>inside(point(e),t.q));return hit?.top?hit:null}
-const recentKey='stacks.lastPuzzle.v1';let lastPuzzle=null;
-try{let saved=JSON.parse(localStorage.getItem(recentKey));if(saved&&typeof saved.initial==='string'&&typeof saved.goal==='string')lastPuzzle=saved}catch{} // Storage may be unavailable for local files/private browsing.
-function fresh(){
-  // Exclude both the previous starting pile and previous target, rather than
-  // only an identical ordered pair. Many qualifying puzzles share one pile.
-  let pool=challenges.filter(c=>!lastPuzzle||(c.initial.join('')!==lastPuzzle.initial&&c.goal.join('')!==lastPuzzle.goal));
-  let c=pool[Math.floor(Math.random()*pool.length)];
-  start=matrix(c.initial);target=matrix(c.goal);h=copy(start);distances=bfs(c.goal);par=c.length;
-  lastPuzzle={initial:c.initial.join(''),goal:c.goal.join('')};
-  try{localStorage.setItem(recentKey,JSON.stringify(lastPuzzle))}catch{}
-  document.querySelector('#puzzle').textContent=`Puzzle ${challenges.indexOf(c)+1} of ${challenges.length}`;
-  history=[];moves=0;selected=null;hovered=null;notice='';draw();
+}let q=[p(i,j,k),p(i+1,j,k),p(i+1,j+1,k),p(i,j+1,k)];let color=k?'#21a8cd':'#e4eef3';if(interactive&&selected===cell)color=legalFrom(cell).length?'#db941e':'#cd5148';face(q,color,true,i,j);if(interactive&&hovered===cell)poly(q,'rgba(255,255,255,0.30)','#143e59');ctx.fillStyle=k?'white':'#577286';ctx.font=`${canvas.getBoundingClientRect().width<=540?28:Math.max(14,s*.27)}px system-ui`;let c=p(i+.5,j+.5,k);ctx.fillText(k,c[0]-4,c[1]+4)}
+if(interactive)for(let cell of destinations()){let i=Math.floor(cell/n),j=cell%n,k=a[i][j];ctx.save();ctx.setLineDash([6,4]);for(let q of [[p(i,j,k+1),p(i+1,j,k+1),p(i+1,j+1,k+1),p(i,j+1,k+1)],[p(i+1,j,k+1),p(i+1,j+1,k+1),p(i+1,j+1,k),p(i+1,j,k)],[p(i,j+1,k+1),p(i+1,j+1,k+1),p(i+1,j+1,k),p(i,j+1,k)]])poly(q,'rgba(25,178,117,0.20)','#13805b');ctx.restore()}}
+
+function pileFrame(rect){let corners=[];for(let i of [0,n])for(let j of [0,n])for(let k of [0,n])corners.push(cubeProjection(i,j,k));let xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);let scale=Math.min(rect.w/(maxX-minX),rect.h/(maxY-minY));return{x:rect.x+(rect.w-(maxX-minX)*scale)/2-minX*scale,y:rect.y+(rect.h-(maxY-minY)*scale)/2-minY*scale,scale}}
+function draw(){
+ const mobile=canvas.getBoundingClientRect().width<=540;const height=mobile?1180:620;
+ if(H!==height){H=height;canvas.width=W*2;canvas.height=H*2;ctx.setTransform(2,0,0,2,0,0)}
+ clear();hits=[];let main=pileFrame(mobile?{x:15,y:420,w:810,h:735}:{x:20,y:90,w:535,h:495});let goal=pileFrame(mobile?{x:300,y:35,w:520,h:330}:{x:580,y:100,w:240,h:320});
+ ctx.fillStyle='#4a535c';ctx.font=mobile?'22px system-ui':'15px system-ui';ctx.fillText('YOUR STACKS',mobile?28:32,mobile?405:55);ctx.fillText('TARGET',mobile?555:620,mobile?27:80);
+ pile(h,main.x,main.y,main.scale,true);pile(target,goal.x,goal.y,goal.scale,false);
+ const won=key(h)===key(target);document.querySelector('#win-banner').hidden=!won;
+ document.querySelector('#moves').textContent=`${moves} ${moves===1?'move':'moves'}${par!==null?' · par '+par:''}`;
+ if(!buttonsReady){document.querySelector('#columns').innerHTML=h.map((r,i)=>r.map((v,j)=>`<button data-i="${i}" data-j="${j}"></button>`).join('')).join('');document.querySelectorAll('[data-i]').forEach(b=>{b.onclick=()=>choose(+b.dataset.i,+b.dataset.j);b.onmouseenter=()=>{hovered=+b.dataset.i*n+ +b.dataset.j;draw()};b.onmouseleave=()=>{hovered=null;draw()}});buttonsReady=true}
+ const dest=destinations(),blocked=selected!==null&&!dest.length;
+ document.querySelectorAll('[data-i]').forEach(b=>{let i=+b.dataset.i,j=+b.dataset.j,cell=i*n+j;b.textContent=`${i+1},${j+1}: ${h[i][j]}`;b.setAttribute('aria-label',`Column ${i+1}, ${j+1}, height ${h[i][j]}, target ${target[i][j]}${dest.includes(cell)?', legal destination':''}`);b.setAttribute('aria-pressed',selected===cell?'true':'false');b.dataset.state=selected===cell?(blocked?'blocked':'selected'):dest.includes(cell)?'destination':''});
+ document.querySelector('#status').dataset.tone=blocked?'blocked':selected!==null?'selected':'';
+ document.querySelector('#status').textContent=notice||(won?`Solved in ${moves} moves.${par!==null?' Optimal: '+par+'.':''}`:selected===null?'Click on the top of a stack.':blocked?'This stack has no legal moves. Choose another stack.':'Choose a green destination. Click the selected stack again to cancel.');
+ document.querySelector('#inventory').textContent=`${n} × ${n} × ${n} · ${volume} cubes${n>3?' · hints follow a known route':''}`;
 }
+function pick(e){let hit=hits.slice().reverse().find(t=>inside(point(e),t.q));return hit?.top?hit:null}
+let recentKey='',lastPuzzle=null;
+function fresh(){
+ recentKey=`stacks.lastPuzzle.v2.${n}`;try{let saved=JSON.parse(localStorage.getItem(recentKey));lastPuzzle=saved&&typeof saved.initial==='string'&&typeof saved.goal==='string'?saved:null}catch{}
+ let c;
+ if(n===3){let pool=challenges.filter(c=>!lastPuzzle||(c.initial.join('')!==lastPuzzle.initial&&c.goal.join('')!==lastPuzzle.goal));c=pool[Math.floor(Math.random()*pool.length)];par=c.length;distances=bfs(c.goal);solutionRoute=[]}
+ else{for(let trial=0;trial<8;trial++){c=largeChallenge();if(!lastPuzzle||(c.initial.join('')!==lastPuzzle.initial&&c.goal.join('')!==lastPuzzle.goal))break}par=null;distances=new Map();solutionRoute=c.route.slice()}
+ start=matrix(c.initial);target=matrix(c.goal);h=copy(start);startRoute=solutionRoute.slice();lastPuzzle={initial:c.initial.join(''),goal:c.goal.join('')};try{localStorage.setItem(recentKey,JSON.stringify(lastPuzzle))}catch{}
+ document.querySelector('#puzzle').textContent=n===3?`Puzzle ${challenges.indexOf(c)+1} of ${challenges.length}`:'Reachable scramble · no optimal par computed';
+ history=[];moves=0;selected=null;hovered=null;notice='';draw();
+}
+function configureSize(value){n=[3,4,5].includes(+value)?+value:3;volume=Math.floor(n**3/2);document.querySelector('#size').value=String(n);buttonsReady=false;document.querySelector('#columns').style.setProperty?.('--board-size',String(n));fresh();status(`New ${n} × ${n} × ${n} puzzle. Click a stack to begin.`)}
 canvas.onclick=e=>{let hit=pick(e);if(hit)choose(hit.i,hit.j)};
-canvas.onpointermove=e=>{let hit=pick(e),cell=hit?hit.i*3+hit.j:null;if(cell!==hovered){hovered=cell;draw()}canvas.style.cursor=hit?'pointer':'default'};
+canvas.onpointermove=e=>{let hit=pick(e),cell=hit?hit.i*n+hit.j:null;if(cell!==hovered){hovered=cell;draw()}canvas.style.cursor=hit?'pointer':'default'};
 canvas.onpointerleave=()=>{hovered=null;canvas.style.cursor='default';draw()};
-view.oninput=()=>{hovered=null;draw()};
-document.querySelector('#isometric').onclick=()=>{view.value=isometricElevation;hovered=null;draw()};
+view.oninput=()=>{hovered=null;draw()};document.querySelector('#isometric').onclick=()=>{view.value=isometricElevation;hovered=null;draw()};
+document.querySelector('#size').onchange=()=>configureSize(document.querySelector('#size').value);
 document.querySelector('#new').onclick=fresh;
-document.querySelector('#reset').onclick=()=>{history.push({h:copy(h),moves});h=copy(start);moves=0;selected=null;hovered=null;notice='';draw()};
-document.querySelector('#undo').onclick=()=>{if(history.length){let old=history.pop();h=old.h;moves=old.moves;selected=null;hovered=null;notice='';draw()}};
-document.querySelector('#hint').onclick=()=>{let remaining=distances.get(key(h));if(!remaining){status('Already solved!');return}let edge=graph.get(key(h)).find(e=>distances.get(e.state.join(''))===remaining-1);selected=edge.from;notice='';draw();let label=k=>`${Math.floor(k/3)+1},${k%3+1}`;status(`Transfer from column ${label(edge.from)} to ${label(edge.to)}. Shortest remaining solution: ${remaining} moves.`)};
-fresh();
+document.querySelector('#reset').onclick=()=>{history.push({h:copy(h),moves,route:solutionRoute.slice()});h=copy(start);solutionRoute=startRoute.slice();moves=0;selected=null;hovered=null;notice='';draw()};
+document.querySelector('#undo').onclick=()=>{if(history.length){let old=history.pop();h=old.h;moves=old.moves;solutionRoute=old.route||[];selected=null;hovered=null;notice='';draw()}};
+document.querySelector('#hint').onclick=()=>{
+ if(key(h)===key(target)){status('Already solved!');return}
+ let edge,remaining;
+ if(n===3){remaining=distances.get(key(h));edge=edges().find(e=>distances.get(e.state.join(''))===remaining-1)}else{edge=solutionRoute[0];remaining=solutionRoute.length}
+ if(!edge){status('No recorded hint available. Restart the puzzle to recover its route.');return}
+ selected=edge.from;notice='';draw();let label=k=>`${Math.floor(k/n)+1},${k%n+1}`;
+ status(`Move from ${label(edge.from)} to ${label(edge.to)}. ${n===3?'Shortest remaining solution':'Recorded route'}: ${remaining} moves.`);
+};
+const help=document.querySelector('#help-dialog');document.querySelector('#help').onclick=()=>help.showModal();document.querySelector('#close-help').onclick=()=>help.close();
+fresh();if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>draw()).observe(canvas);
 </script></body></html>
