@@ -72,6 +72,7 @@ function draw(){
  ctx.fillStyle='#4a535c';ctx.font=mobile?'22px system-ui':'15px system-ui';ctx.fillText('YOUR STACKS',mobile?28:32,mobile?405:55);ctx.fillText('TARGET',mobile?555:620,mobile?27:80);
  pile(h,main.x,main.y,main.scale,true);pile(target,goal.x,goal.y,goal.scale,false);
  const won=key(h)===key(target);document.querySelector('#win-banner').hidden=!won;
+ document.querySelector('#undo').disabled=!history.length;document.querySelector('#reset').disabled=key(h)===key(start);document.querySelector('#hint').disabled=won;
  document.querySelector('#moves').textContent=`${moves} ${moves===1?'move':'moves'}${par!==null?' · par '+par:''}`;
  if(!buttonsReady){document.querySelector('#columns').innerHTML=h.map((r,i)=>r.map((v,j)=>`<button data-i="${i}" data-j="${j}"></button>`).join('')).join('');document.querySelectorAll('[data-i]').forEach(b=>{b.onclick=()=>choose(+b.dataset.i,+b.dataset.j);b.onmouseenter=()=>{hovered=+b.dataset.i*n+ +b.dataset.j;draw()};b.onmouseleave=()=>{hovered=null;draw()}});buttonsReady=true}
  const dest=destinations(),blocked=selected!==null&&!dest.length;

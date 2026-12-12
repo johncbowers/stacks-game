@@ -78,3 +78,10 @@ footer{padding-top:12px;padding-bottom:24px;font-size:12px;color:var(--ui-muted)
 .heading>.settings{margin-left:auto}
 .settings>.setting select{max-width:100%}
 @media(max-width:600px){.heading>.settings{order:3;flex-basis:100%;width:100%;display:flex;gap:10px;margin:5px 0 0}.heading>.settings>.setting{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:4px}.heading>.settings label{display:block;font-size:11px;line-height:1.2;margin:0}.heading>.settings select{width:100%;max-width:100%;min-width:0;padding:8px 7px}.key{font-size:11px;margin:6px 4px 0}}
+/* The single board setting fits beside the title on a phone. */
+#help{width:38px;height:38px;min-height:38px;padding:0;font-size:19px;font-weight:550}
+dialog .heading{flex-wrap:nowrap}
+dialog .heading h2{margin:0 auto 0 0;min-width:0}
+dialog .heading button{flex:0 0 auto}
+input[type="range"]{width:100%;max-width:320px;display:block;margin:8px 0 12px}
+@media(max-width:600px){.heading h1{min-width:0}.heading>.settings{order:0;flex-basis:auto;width:auto;margin:0 0 0 auto;gap:8px}.heading>.settings>.setting{flex:0 1 auto;flex-direction:row;align-items:center;gap:6px}.heading>.settings label{font-size:11px}.heading>.settings select{width:auto;max-width:120px;min-width:0;padding:8px 7px}#help{width:40px;height:40px;min-height:40px;flex:0 0 auto}}
